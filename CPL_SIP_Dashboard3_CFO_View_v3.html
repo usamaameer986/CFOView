@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPL SIP — Layer 1: SAP Custom Module · Executive View</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --blue:    #C55A00; --blue-l:  #FEF0E6; --blue-t:  #F5B680;
+    --purple:  #4527A0; --purple-l:#EDE7F6; --purple-t:#B39DDB;
+    --teal:    #1B5E20; --teal-l:  #E8F5E9; --teal-t:  #81C784;
+    --amber:   #B71C1C; --amber-l: #FFEBEE; --amber-t: #EF9A9A;
+    --coral:   #01579B; --coral-l: #E3F2FD; --coral-t: #81D4FA;
+    --green:   #880E4F; --green-l: #FCE4EC; --green-t: #F48FB1;
+    --pink:    #004D40; --pink-l:  #E0F2F1; --pink-t:  #80CBC4;
+    --gray:    #37474F; --gray-l:  #ECEFF1; --gray-t:  #B0BEC5;
+    --red:     #B71C1C; --red-l:   #FFEBEE;
+    --success: #1B5E20; --success-l:#E8F5E9;
+    --navy:    #1A2B4A;
+    --white:   #FFFFFF;
+    --bg:      #F7F6F2;
+    --border:  #E2E0D8;
+    --text:    #1A1A18;
+    --muted:   #6B6A65;
+    --font:    'DM Sans', sans-serif;
+    --mono:    'DM Mono', monospace;
+    --radius:  10px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  /* ── TOP BAR ──────────────────────── */
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 52px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo {
+    background: var(--blue);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 5px;
+    letter-spacing: 0.05em;
+  }
+  .topbar-title { font-size: 13px; font-weight: 500; }
+  .topbar-sub { font-size: 11px; opacity: 0.55; margin-left: 4px; }
+  .topbar-right { display: flex; align-items: center; gap: 14px; }
+  .period-pill {
+    background: rgba(245, 182, 128, 0.18);
+    border: 1px solid rgba(245, 182, 128, 0.4);
+    color: var(--blue-t);
+    border-radius: 20px;
+    font-size: 11px;
+    padding: 4px 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .period-pill::before {
+    content: '📅';
+    font-size: 10px;
+  }
+  .topbar-user { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+  .topbar-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--purple);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+    border: 1.5px solid rgba(255,255,255,0.3);
+  }
+  .topbar-user-info { line-height: 1.2; }
+  .topbar-user-name { font-weight: 600; }
+  .topbar-user-role { font-size: 10px; opacity: 0.6; }
+
+  /* ── DEMO BANNER ──────────────────── */
+  .demo-banner {
+    background: var(--purple-l);
+    color: var(--purple);
+    padding: 6px 24px;
+    font-size: 11px;
+    text-align: center;
+    border-bottom: 1px solid var(--purple-t);
+  }
+  .demo-banner strong { font-weight: 600; }
+
+  /* ── PAGE LAYOUT ──────────────────── */
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 22px 24px 32px;
+  }
+  .page-head { margin-bottom: 16px; }
+  .greeting {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+  .greeting-sub {
+    color: var(--muted);
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  .greeting-sub strong { color: var(--teal); font-weight: 600; }
+
+  /* ── SECTION HEADERS ─────────────── */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 24px 0 12px;
+  }
+  .section-head h2 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .section-head .section-meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── HERO KPI STRIP ─────────────── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    border-top: 3px solid var(--gray-t);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card.good { border-top-color: var(--teal); }
+  .kpi-card.info { border-top-color: var(--blue); }
+  .kpi-card.warn { border-top-color: var(--amber); }
+  .kpi-card.purple { border-top-color: var(--purple); }
+  .kpi-card.coral { border-top-color: var(--coral); }
+
+  .kpi-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .kpi-value {
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.1;
+  }
+  .kpi-value .unit {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-left: 3px;
+  }
+  .kpi-delta {
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .kpi-delta.down { color: var(--teal); }
+  .kpi-delta.up   { color: var(--red); }
+  .kpi-delta.new  { color: var(--purple); }
+
+  /* ── CARD GRID ───────────────────── */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 14px;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .card-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── CHARTS ───────────────────── */
+  .chart-host {
+    position: relative;
+    height: 220px;
+  }
+  .chart-host.tall { height: 280px; }
+
+  /* ── TREND CHART CALLOUTS ─────── */
+  .trend-callouts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+  .callout {
+    text-align: center;
+    padding: 6px 4px;
+  }
+  .callout-label {
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .callout-val {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--teal);
+  }
+
+  /* ── STUCK SAMPLES TABLE ──────── */
+  .stuck-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .stuck-table thead th {
+    text-align: left;
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .stuck-table thead th.right { text-align: right; }
+  .stuck-table tbody td {
+    padding: 10px 6px;
+    border-bottom: 1px dashed var(--border);
+    color: var(--text);
+  }
+  .stuck-table tbody td.right { text-align: right; font-family: var(--mono); }
+  .stuck-table tbody tr:last-child td { border-bottom: none; }
+  .stuck-table tbody tr:hover td { background: var(--bg); }
+  .stuck-table .client {
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .stuck-table .product {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .stuck-days {
+    color: var(--red);
+    font-weight: 600;
+  }
+  .action-pill {
+    background: var(--amber-l);
+    color: var(--amber);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    display: inline-block;
+  }
+  .action-pill.escalate { background: var(--red-l); color: var(--red); }
+  .stuck-summary {
+    background: var(--amber-l);
+    border-left: 3px solid var(--amber);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .stuck-summary strong { color: var(--amber); font-weight: 600; }
+
+  /* ── GMG STRIP (compact) ───────── */
+  .gmg-strip {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--coral);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .gmg-strip-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .gmg-strip-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .gmg-strip-pill {
+    background: var(--coral-l);
+    color: var(--coral);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .gmg-strip-stats {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .gmg-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .gmg-stat-label {
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+  .gmg-stat-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .gmg-stat-divider {
+    width: 1px;
+    height: 22px;
+    background: var(--border);
+  }
+
+  /* ── FOOTER ──────────────── */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 28px;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-logo">CPL · SIP</span>
+    <span class="topbar-title">Sampling Intelligence Platform</span>
+    <span class="topbar-sub">/ Layer 1 — SAP Custom Module · Executive View</span>
+  </div>
+  <div class="topbar-right">
+    <span class="period-pill">Apr 2026 vs. Mar 2026</span>
+    <div class="topbar-user">
+      <div class="topbar-avatar">WK</div>
+      <div class="topbar-user-info">
+        <div class="topbar-user-name">Syed Waqar Haider Kazmi</div>
+        <div class="topbar-user-role">CFO · Cherat Packaging Limited</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEMO BANNER -->
+<div class="demo-banner">
+  <strong>Layer 1 Mockup</strong> — SAP S/4HANA custom module · Fiori-style executive dashboard. Trend data illustrative; baseline figures derived from CPL's actual SAP analysis (Jul–Dec 2025).
+</div>
+
+<div class="page">
+
+  <div class="page-head">
+    <div class="greeting">Good morning, Waqar.</div>
+    <div class="greeting-sub">
+      April sampling spend is on track. Cumulative savings since SIP go-live: <strong>PKR 36.4M</strong>.
+      4 stuck samples need your attention. GMG acquisition is in <strong>Phase 2 of 4</strong>.
+    </div>
+  </div>
+
+  <!-- ── SECTION 1: HERO KPI STRIP ── -->
+  <div class="kpi-strip">
+
+    <div class="kpi-card good">
+      <div class="kpi-label">Monthly Sampling Cost</div>
+      <div class="kpi-value">11.8<span class="unit">M PKR</span></div>
+      <div class="kpi-delta down">▼ 33.7%  vs. PKR 17.8M baseline</div>
+    </div>
+
+    <div class="kpi-card info">
+      <div class="kpi-label">Avg Cycle Time</div>
+      <div class="kpi-value">38<span class="unit">days</span></div>
+      <div class="kpi-delta down">▼ 27%  vs. 52d baseline</div>
+    </div>
+
+    <div class="kpi-card purple">
+      <div class="kpi-label">Sample-to-Order Conversion</div>
+      <div class="kpi-value">42<span class="unit">%</span></div>
+      <div class="kpi-delta new">★ Newly visible — was untracked</div>
+    </div>
+
+    <div class="kpi-card good">
+      <div class="kpi-label">Iterations per Sample</div>
+      <div class="kpi-value">2.8<span class="unit">avg</span></div>
+      <div class="kpi-delta down">▼ 32%  vs. 4.1 baseline</div>
+    </div>
+
+  </div>
+
+  <!-- ── SECTION 2: TREND ── -->
+  <div class="section-head">
+    <h2>Sampling Cost Trend — 12 Months</h2>
+    <div class="section-meta">SAP postings · monthly aggregate · pre-SIP vs. post-SIP rollout</div>
+  </div>
+  <div class="card">
+    <div class="chart-host tall"><canvas id="trend-chart"></canvas></div>
+    <div class="trend-callouts">
+      <div class="callout">
+        <div class="callout-label">Cumulative Savings to Date</div>
+        <div class="callout-val">PKR 36.4M</div>
+      </div>
+      <div class="callout">
+        <div class="callout-label">Months to Full Payback</div>
+        <div class="callout-val">2.4 months</div>
+      </div>
+      <div class="callout">
+        <div class="callout-label">5-Year Projected Savings</div>
+        <div class="callout-val">PKR 432M</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 3: WHERE THE MONEY GOES ── -->
+  <div class="section-head">
+    <h2>Where the Money Goes (April 2026)</h2>
+    <div class="section-meta">Pareto analysis · top 5 customers absorb 50% of monthly sampling cost</div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Top 5 Customers — PKR This Month</span>
+        <span class="card-sub">Pareto · 50.3% of total</span>
+      </div>
+      <div class="chart-host"><canvas id="customer-chart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 4: STUCK SAMPLES ── -->
+  <div class="section-head">
+    <h2>Stuck Samples — Action Required</h2>
+    <div class="section-meta">Samples open more than 45 days · auto-flagged by SIP</div>
+  </div>
+  <div class="card">
+    <div class="stuck-summary">
+      ⚠  <strong>4 samples</strong> are blocking <strong>PKR 1.27M</strong> of working capital. Recommended actions assigned to DGM Sales for review this week.
+    </div>
+    <table class="stuck-table">
+      <thead>
+        <tr>
+          <th>Client / Product</th>
+          <th class="right">Days Open</th>
+          <th class="right">Iterations</th>
+          <th class="right">Cost-to-Date</th>
+          <th>Recommended Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="client">Pepsi-Cola International</div>
+            <div class="product">Lays Salt Rs.70 RD · SIP-2026-0042</div>
+          </td>
+          <td class="right stuck-days">38d</td>
+          <td class="right">5 / 8</td>
+          <td class="right">Rs. 487,200</td>
+          <td><span class="action-pill">Halt at iter 6</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="client">Unilever Pakistan Ltd</div>
+            <div class="product">Surf Excel White 2kg · SIP-2026-0048</div>
+          </td>
+          <td class="right stuck-days">52d</td>
+          <td class="right">7 / 8</td>
+          <td class="right">Rs. 384,600</td>
+          <td><span class="action-pill escalate">Escalate to DGM</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="client">Shangrilla Foods</div>
+            <div class="product">Ketchup 800g pouch · SIP-2026-0044</div>
+          </td>
+          <td class="right stuck-days">47d</td>
+          <td class="right">6 / 8</td>
+          <td class="right">Rs. 214,800</td>
+          <td><span class="action-pill">Halt at iter 7</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="client">Tapal Tea (Pvt) Ltd</div>
+            <div class="product">TD 425gm Pouch · SIP-2026-0039</div>
+          </td>
+          <td class="right stuck-days">51d</td>
+          <td class="right">5 / 8</td>
+          <td class="right">Rs. 183,400</td>
+          <td><span class="action-pill escalate">Escalate to DGM</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── GMG STRIP (compact, follows stuck samples) ── -->
+  <div class="gmg-strip">
+    <div class="gmg-strip-left">
+      <div class="gmg-strip-title">GMG ColorProof Acquisition</div>
+      <span class="gmg-strip-pill">Phase 2 of 4</span>
+    </div>
+    <div class="gmg-strip-stats">
+      <div class="gmg-stat">
+        <span class="gmg-stat-label">Capex</span>
+        <span class="gmg-stat-val">PKR 28M</span>
+      </div>
+      <div class="gmg-stat-divider"></div>
+      <div class="gmg-stat">
+        <span class="gmg-stat-label">Payback</span>
+        <span class="gmg-stat-val">4.1 months</span>
+      </div>
+      <div class="gmg-stat-divider"></div>
+      <div class="gmg-stat">
+        <span class="gmg-stat-label">Annual Saving</span>
+        <span class="gmg-stat-val">PKR 81.6M</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Cherat Packaging Limited · Sampling Intelligence Platform · Layer 1 (SAP Custom Module)<br>
+    Data sourced from SAP S/4HANA · refreshed every 15 minutes · Confidential — Executive View
+  </footer>
+
+</div>
+
+<script>
+  // ─── COMMON CHART STYLING ──────────────────────────────
+  Chart.defaults.font.family = "'DM Sans', sans-serif";
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = '#6B6A65';
+
+  const teal   = '#1B5E20';
+  const tealL  = '#E8F5E9';
+  const blue   = '#C55A00';
+  const blueL  = '#FEF0E6';
+  const purple = '#4527A0';
+  const purpleL= '#EDE7F6';
+  const coral  = '#01579B';
+  const coralL = '#E3F2FD';
+  const amber  = '#B71C1C';
+  const amberL = '#FFEBEE';
+  const navy   = '#1A2B4A';
+  const muted  = '#B0BEC5';
+
+  // ─── 12-MONTH TREND CHART ──────────────────────────────
+  const trendCtx = document.getElementById('trend-chart');
+  new Chart(trendCtx, {
+    type: 'line',
+    data: {
+      labels: ['May-25', 'Jun-25', 'Jul-25', 'Aug-25', 'Sep-25', 'Oct-25', 'Nov-25', 'Dec-25', 'Jan-26', 'Feb-26', 'Mar-26', 'Apr-26'],
+      datasets: [{
+        label: 'Monthly Sampling Cost (PKR M)',
+        data: [17.5, 18.1, 17.9, 18.2, 17.6, 17.4, 16.8, 16.2, 14.8, 13.4, 12.6, 11.8],
+        borderColor: blue,
+        backgroundColor: blueL,
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.3,
+        pointRadius: 4,
+        pointBackgroundColor: blue,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 1.5,
+        pointHoverRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: navy,
+          titleColor: '#fff',
+          bodyColor: '#fff',
+          borderColor: navy,
+          callbacks: {
+            label: (c) => `PKR ${c.parsed.y.toFixed(1)}M`
+          }
+        },
+        annotation: {} // placeholder
+      },
+      scales: {
+        x: { grid: { color: '#F0EEE5' }, ticks: { color: muted } },
+        y: {
+          grid: { color: '#F0EEE5' },
+          ticks: {
+            color: muted,
+            callback: (v) => 'PKR ' + v + 'M'
+          },
+          min: 8,
+          max: 20
+        }
+      }
+    },
+    plugins: [{
+      id: 'goLiveLine',
+      afterDraw: (chart) => {
+        const xScale = chart.scales.x;
+        const yScale = chart.scales.y;
+        // Mark Jan-26 as SIP go-live (index 8)
+        const x = xScale.getPixelForValue(8);
+        const ctx = chart.ctx;
+
+        // Vertical dashed line
+        ctx.save();
+        ctx.strokeStyle = teal;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x, yScale.top);
+        ctx.lineTo(x, yScale.bottom);
+        ctx.stroke();
+        ctx.restore();
+
+        // Label
+        ctx.save();
+        ctx.fillStyle = teal;
+        ctx.font = 'bold 10px DM Sans';
+        ctx.fillText('▼ SIP Go-Live', x - 30, yScale.top + 14);
+        ctx.font = '9px DM Sans';
+        ctx.fillText('Jan 2026', x - 22, yScale.top + 26);
+        ctx.restore();
+
+        // Pre-SIP shaded annotation
+        ctx.save();
+        ctx.fillStyle = 'rgba(183, 28, 28, 0.04)';
+        ctx.fillRect(xScale.left, yScale.top, x - xScale.left, yScale.bottom - yScale.top);
+        ctx.restore();
+        ctx.save();
+        ctx.fillStyle = 'rgba(27, 94, 32, 0.04)';
+        ctx.fillRect(x, yScale.top, xScale.right - x, yScale.bottom - yScale.top);
+        ctx.restore();
+
+        // Pre-SIP label
+        ctx.save();
+        ctx.fillStyle = '#B71C1C';
+        ctx.font = '10px DM Sans';
+        ctx.fillText('Pre-SIP Baseline', xScale.left + 16, yScale.bottom - 12);
+        ctx.fillStyle = teal;
+        ctx.fillText('Post-SIP — declining trend', x + 12, yScale.bottom - 12);
+        ctx.restore();
+      }
+    }]
+  });
+
+  // ─── TOP 5 CUSTOMERS BAR ───────────────────────────────
+  const customerCtx = document.getElementById('customer-chart');
+  new Chart(customerCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Pepsi-Cola Intl.', 'Unilever Pakistan', 'Lipton Pakistan', 'Shan Foods', "Young's Private"],
+      datasets: [{
+        data: [2.18, 1.94, 1.32, 0.98, 0.81],
+        backgroundColor: [blue, purple, coral, teal, amber],
+        borderRadius: 4,
+        barThickness: 22
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: navy,
+          titleColor: '#fff',
+          bodyColor: '#fff',
+          callbacks: {
+            label: (c) => `PKR ${c.parsed.x.toFixed(2)}M  ·  ${(c.parsed.x / 11.8 * 100).toFixed(1)}% of monthly cost`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#F0EEE5' },
+          ticks: {
+            color: muted,
+            callback: (v) => 'PKR ' + v + 'M'
+          }
+        },
+        y: {
+          grid: { display: false },
+          ticks: { color: navy, font: { size: 11, weight: '500' } }
+        }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
